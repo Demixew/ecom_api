@@ -1,7 +1,7 @@
 package products
 
 import (
-	"encoding/json"
+	"log"
 	"net/http"
 )
 
@@ -16,9 +16,11 @@ func NewHandler(service Service) *handler {
 }
 
 func (h *handler) ListProducts(w http.ResponseWriter, r *http.Request) {
-	products := []string{"First", "Second"}
-
-	w.WriteHeader(http.StatusOK)
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(products)
+	err := h.service.ListProducts(r.Context())
+	if err != nil {
+		log.Println(err)
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	// json.Write(w, http.StatusOK, products)
 }

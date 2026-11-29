@@ -24,9 +24,9 @@ func (a *api) mount() http.Handler {
 	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("Something."))
 	})
-
-	productHandler := products.NewHandler(nil)
-	r.Get("/products", productHandler.ListProducts)
+	ps := products.NewService()
+	ph := products.NewHandler(ps)
+	r.Get("/products", ph.ListProducts)
 
 	// http.ListenAndServe(a.config.addr, r)
 	return r
