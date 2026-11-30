@@ -5,13 +5,16 @@ import (
 	"net/http"
 	"time"
 
+	repo "github.com/demixew/ecom_api/internal/adapters/postgresql/sqlc"
 	"github.com/demixew/ecom_api/internal/products"
 	"github.com/go-chi/chi/middleware"
 	"github.com/go-chi/chi/v5"
+	"github.com/jackc/pgx/v5"
 )
 
 type api struct {
 	config config
+	db     *pgx.Conn
 }
 
 func (a *api) mount() http.Handler {
@@ -23,12 +26,13 @@ func (a *api) mount() http.Handler {
 	r.Use(middleware.Timeout(time.Second * 60))
 	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("Something."))
+
 	})
-	ps := products.NewService()
+	ps := products.NewService(repo.New(a.db))
 	ph := products.NewHandler(ps)
 	r.Get("/products", ph.ListProducts)
+	r.Get("/product/{id}", ph.FindProductByID)
 
-	// http.ListenAndServe(a.config.addr, r)
 	return r
 }
 

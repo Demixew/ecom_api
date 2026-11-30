@@ -3,6 +3,10 @@ package products
 import (
 	"log"
 	"net/http"
+	"strconv"
+
+	"github.com/demixew/ecom_api/internal/json"
+	"github.com/go-chi/chi/v5"
 )
 
 type handler struct {
@@ -16,11 +20,25 @@ func NewHandler(service Service) *handler {
 }
 
 func (h *handler) ListProducts(w http.ResponseWriter, r *http.Request) {
-	err := h.service.ListProducts(r.Context())
+	products, err := h.service.ListProducts(r.Context())
 	if err != nil {
 		log.Println(err)
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	// json.Write(w, http.StatusOK, products)
+	json.Write(w, http.StatusOK, products)
+}
+
+func (h *handler) FindProductByID(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
+	if err != nil || id <= 0 {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	product, err := h.service.FindProductByID(r.Context(), id)
+	if err != nil {
+		http.Error(w, "product not found or db error. TODO: telling which err is it", http.StatusNotFound)
+		return
+	}
+	json.Write(w, http.StatusOK, product)
 }

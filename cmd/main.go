@@ -30,6 +30,7 @@ func main() {
 
 	api := api{
 		config: cfg,
+		db:     conn,
 	}
 
 	h := api.mount()
